@@ -1055,6 +1055,11 @@ img.map-layer {
         border-radius: 20px;
     }
 
+    .view-toggle button {
+        padding: 7px 9px;
+        font-size: 12px;
+    }
+
     .left-column {
         display: contents;
     }
