@@ -401,6 +401,7 @@ async function renderMatchHistory() {
 }
 
 function selectMatch(matchId) {
+    if (matchId !== null) markGuide('game');
     selectedMatchId = matchId;
     renderMatchHistory();
     renderSelection();
@@ -456,6 +457,7 @@ async function render3d() {
         rift3d = mountRiftScene(document.getElementById('rift3d'), '/rift.png', toPlane(visibleDeaths()));
     } catch (err) {
         console.error(err);
+        markGuide('turn'); // nothing to turn without WebGL
         document.getElementById('threeDModeBtn').hidden = true;
         currentMode = 'heatmap';
         setModeButtons();
@@ -957,6 +959,7 @@ function setModeButtons() {
 // Leaving 3D flies the camera straight down before swapping in the flat map, so it reads as the same
 // board seen from above; coming back, the columns rise out of it again.
 async function setMode(mode) {
+    if (mode !== '3d') markGuide('flatten');
     if (mode === currentMode) return;
     const from3d = currentMode === '3d';
     currentMode = mode;
@@ -981,6 +984,47 @@ for (const btn of phaseButtons) {
         renderMap();
     });
 }
+
+// Walks a first visit from the 3D view to the flat views and single games. Remembered per browser.
+const GUIDE_KEY = 'lolDeathmapGuide';
+const GUIDE_STEPS = ['turn', 'flatten', 'game'];
+const GUIDE_TARGETS = { flatten: 'heatmapModeBtn', game: 'matchHistory' };
+const guideDone = new Set();
+try {
+    const saved = JSON.parse(localStorage.getItem(GUIDE_KEY));
+    if (Array.isArray(saved)) saved.forEach(s => guideDone.add(s));
+} catch {
+    // unreadable or blocked storage: show the guide
+}
+
+function renderGuide() {
+    const current = GUIDE_STEPS.find(s => !guideDone.has(s));
+    for (const li of document.getElementById('guide').children) {
+        li.classList.toggle('done', guideDone.has(li.dataset.step));
+        li.classList.toggle('current', li.dataset.step === current);
+    }
+    for (const [step, id] of Object.entries(GUIDE_TARGETS)) {
+        document.getElementById(id).classList.toggle('nudge', step === current);
+    }
+}
+
+function markGuide(step) {
+    if (guideDone.has(step)) return;
+    guideDone.add(step);
+    try {
+        localStorage.setItem(GUIDE_KEY, JSON.stringify([...guideDone]));
+    } catch {
+        // storage full or blocked: the guide just shows again next visit
+    }
+    renderGuide();
+}
+
+// Finished guides stay up with all steps ticked until the next visit, so the map doesn't jump.
+document.getElementById('guide').hidden = GUIDE_STEPS.every(s => guideDone.has(s));
+renderGuide();
+const rift3dBox = document.getElementById('rift3d');
+rift3dBox.addEventListener('pointerdown', () => markGuide('turn'));
+rift3dBox.addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) markGuide('turn'); });
 
 const params = new URLSearchParams(window.location.search);
 const urlRiotId = params.get('riotId');

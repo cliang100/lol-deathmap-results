@@ -296,6 +296,78 @@ img.map-layer {
     display: none;
 }
 
+/* First-visit guide: the current step is gold and its control pulses; done steps get a check. */
+.guide {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+    contain: inline-size; /* wrap to the map's width instead of widening the panel */
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.guide[hidden] {
+    display: none;
+}
+
+.guide li {
+    counter-increment: step;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px 6px 6px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-2);
+    transition: 200ms ease;
+}
+
+.guide li::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.guide li.current {
+    color: var(--text);
+    border-color: rgba(232, 179, 76, 0.6);
+    box-shadow: 0 0 16px rgba(232, 179, 76, 0.15);
+}
+
+.guide li.current::before {
+    background: var(--accent);
+    color: var(--bg);
+}
+
+.guide li.done {
+    opacity: 0.6;
+}
+
+.guide li.done::before {
+    content: '✓';
+    color: var(--win);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .nudge {
+        animation: nudge 1.6s ease-in-out infinite;
+    }
+}
+
+@keyframes nudge {
+    50% { box-shadow: 0 0 0 3px rgba(232, 179, 76, 0.55), 0 0 18px rgba(232, 179, 76, 0.35); }
+}
+
 .legend { 
     width: 100%; 
     display: flex; 
