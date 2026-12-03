@@ -948,12 +948,11 @@ document.addEventListener('click', (e) => {
 function setActive(btn, active) {
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', String(active));
-    if (active) moveThumb(btn.parentElement);
+    if (active) moveThumb(btn.parentElement, btn); // the old button may still be marked active here
 }
 
 // Offsets rather than a fixed slot width, so the pill fits each label and follows wrapped rows on phones.
-function moveThumb(group) {
-    const active = group.querySelector('button.active');
+function moveThumb(group, active = group.querySelector('button.active')) {
     const thumb = group.querySelector('.toggle-thumb');
     if (!active) return;
     thumb.style.width = `${active.offsetWidth}px`;
