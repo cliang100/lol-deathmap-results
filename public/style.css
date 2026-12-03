@@ -233,6 +233,11 @@ h1 {
     height: 100%;
 }
 
+/* Dim the map so the deaths are the brightest thing on it. */
+img.map-layer {
+    filter: saturate(0.5) brightness(0.7);
+}
+
 #deathList {
     display: none;
     margin-top: 20px;
@@ -271,7 +276,7 @@ h1 {
     flex: 1;
     height: 12px;
     border-radius: 6px;
-    background: linear-gradient(to right, blue, green, yellow, red);
+    background: linear-gradient(to right, rgb(90, 10, 30), rgb(220, 40, 40) 43%, rgb(255, 160, 40) 75%, rgb(255, 240, 190));
 }
 
 .tooltip {

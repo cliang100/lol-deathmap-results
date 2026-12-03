@@ -10,10 +10,11 @@ export function gameToCanvas(x, y, canvasSize = 512) {
 
 export function intensityToColor(alpha) {
     const stops = [
-        [0, [0, 0, 255]],
-        [85, [0, 255, 0]],
-        [170, [255, 255, 0]],
-        [255, [255, 0, 0]],
+        // One warm hue, dark to white-hot: rainbow greens and yellows vanished into the map's paths.
+        [0, [90, 10, 30]],
+        [110, [220, 40, 40]],
+        [190, [255, 160, 40]],
+        [255, [255, 240, 190]],
     ];
 
     for (let i = 0; i < stops.length - 1; i ++) {

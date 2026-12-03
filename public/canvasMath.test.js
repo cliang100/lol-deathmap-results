@@ -25,18 +25,19 @@ describe('gameToCanvas', () => {
 });
 
 describe('intensityToColor', () => {
-  it('returns blue at 0', () => {
-    expect(intensityToColor(0)).toEqual([0, 0, 255]);
+  it('returns dark crimson at 0', () => {
+    expect(intensityToColor(0)).toEqual([90, 10, 30]);
   });
 
-  it('returns red at 255', () => {
-    expect(intensityToColor(255)).toEqual([255, 0, 0]);
-  });
-  it('returns green at 85', () => {
-    expect(intensityToColor(85)).toEqual([0, 255, 0]);
+  it('returns white-hot at 255', () => {
+    expect(intensityToColor(255)).toEqual([255, 240, 190]);
   });
 
-  it('returns yellow at 170', () => {
-      expect(intensityToColor(170)).toEqual([255, 255, 0]);
+  it('returns red at 110', () => {
+    expect(intensityToColor(110)).toEqual([220, 40, 40]);
+  });
+
+  it('blends between stops', () => {
+    expect(intensityToColor(150)).toEqual([238, 100, 40]);
   });
 });
