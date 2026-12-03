@@ -19,8 +19,9 @@ death is plotted on the Rift map from match timeline data.
 - Profile header with summoner level and solo-queue rank
 - Early/mid/late filter and a one-line summary of where you die most
 - Sample data demo (`?sample=1`) that needs no Riot ID
-- Heatmap, dots and 3D views of the deaths (3D: drag or arrow keys to turn the map; columns are tallest where deaths pile up)
-- Stats sidebar: win rate, avg KDA, avg deaths per game, avg time of death, and an early/mid/late death split
+- 3D, heatmap and dots views of the deaths. Opens in 3D (drag or arrow keys to turn the map; columns are tallest where deaths pile up); switching to a flat view flies the camera straight down first
+- First-visit guide (turn the map, flatten it, pick one game), remembered in localStorage
+- Stats sidebar: win rate ring, avg KDA, deaths per game as bars, avg time of death, most common killer with portrait, and an early/mid/late death split
 - Search history stored in localStorage (last 8 searches)
 - 5-minute Redis cache per Riot ID + region
 - Riot API budget shared across serverless instances through Redis, with
