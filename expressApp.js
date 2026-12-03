@@ -61,6 +61,9 @@ app.get('/api/deaths/:region/:gameName/:tagLine', async(req, res) => {
             res.status(429).json({ error: err.message, retryAfter: err.retryAfter });
         } else if (err.status === 404) {
             res.status(404).json({ error: err.message });
+        } else if (err.status === 401 || err.status === 403) {
+            // Riot rejects the key itself: the 24h dev key expired or was never set.
+            res.status(503).json({ error: "The site's Riot API key has expired. Try the sample data until it's renewed." });
         } else {
             res.status(500).json({ error: 'Failed to fetch death data' });
         }

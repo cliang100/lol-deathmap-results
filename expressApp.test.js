@@ -47,3 +47,15 @@ describe('per-IP rate limit', () => {
     expect(res.status).toBe(200);
   });
 });
+
+describe('Riot key rejected', () => {
+  it('returns 503 with a readable message when Riot answers 403', async () => {
+    reserve.mockResolvedValue(0);
+    getDeathData.mockRejectedValue(Object.assign(new Error('Forbidden'), { status: 403 }));
+
+    const res = await fetch(`${base}/api/deaths/na1/Name/TAG`);
+
+    expect(res.status).toBe(503);
+    expect((await res.json()).error).toMatch(/API key has expired/);
+  });
+});
