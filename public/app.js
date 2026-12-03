@@ -602,8 +602,16 @@ function clearResults() {
 function showNotFound(gameName, tagLine, region) {
     const regionSelect = document.getElementById('region');
     const regionLabel = Array.from(regionSelect.options).find(o => o.value === region)?.text || region;
-    document.getElementById('notFoundText').textContent =
-        `We couldn't find ${gameName}#${tagLine} in ${regionLabel}. Check the name, tag and region.`;
+    showError('404', 'Summoner not found',
+        `We couldn't find ${gameName}#${tagLine} in ${regionLabel}. Check the name, tag and region.`);
+}
+
+// Errors replace the empty profile and stats, so they can't hide below the map.
+function showError(code, title, text) {
+    const box = document.getElementById('notFound');
+    box.querySelector('.not-found-code').textContent = code;
+    box.querySelector('.not-found-title').textContent = title;
+    document.getElementById('notFoundText').textContent = text;
     document.querySelector('.page-width').classList.add('not-found-mode');
 }
 
@@ -643,9 +651,7 @@ async function showSample(pushUrl = true) {
     } catch (err) {
         if (seq !== searchSeq) return;
         console.error(err);
-        const deathListEl = document.getElementById('deathList');
-        deathListEl.textContent = 'Could not load the sample data.';
-        deathListEl.style.display = 'block';
+        showError('', 'Sample data failed to load', 'Reload the page to try again.');
     }
 }
 
@@ -657,11 +663,8 @@ function stopLoading() {
 
 
 async function performSearch(gameName, tagLine, region, pushUrl = true) {
-    const deathListEl = document.getElementById('deathList');
-
     if (!gameName || !tagLine) {
-        deathListEl.textContent = 'Enter a Riot ID like Name#Tag';
-        deathListEl.style.display = 'block';
+        showError('', 'Enter a Riot ID', 'Type it as Name#Tag, with the region set to where you play.');
         return;
     }
 
@@ -693,7 +696,7 @@ async function performSearch(gameName, tagLine, region, pushUrl = true) {
                 showNotFound(gameName, tagLine, region);
                 return;
             }
-            let message = 'Could not find that summoner. Check the name and tag.';
+            let message = 'Something went wrong. Try again in a minute.';
             try {
                 const errBody = await res.json();
                 if (errBody && errBody.error) message = errBody.error;
@@ -701,8 +704,10 @@ async function performSearch(gameName, tagLine, region, pushUrl = true) {
                 // keep the default message if the error body isn't JSON
             }
             if (seq !== searchSeq) return;
-            deathListEl.textContent = message;
-            deathListEl.style.display = 'block';
+            const title = res.status === 503 ? 'Live search is down'
+                : res.status === 429 ? 'Too many searches'
+                : 'Search failed';
+            showError('', title, message);
             return;
         }
 
@@ -731,8 +736,7 @@ async function performSearch(gameName, tagLine, region, pushUrl = true) {
     } catch (err) {
         if (seq !== searchSeq) return;
         console.error(err);
-        deathListEl.textContent = 'Could not reach the server.';
-        deathListEl.style.display = 'block';
+        showError('', 'Search failed', 'Could not reach the server. Check your connection and try again.');
     } finally {
         if (seq === searchSeq) stopLoading();
     }
