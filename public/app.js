@@ -948,6 +948,22 @@ document.addEventListener('click', (e) => {
 function setActive(btn, active) {
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', String(active));
+    if (active) moveThumb(btn.parentElement);
+}
+
+// Offsets rather than a fixed slot width, so the pill fits each label and follows wrapped rows on phones.
+function moveThumb(group) {
+    const active = group.querySelector('button.active');
+    const thumb = group.querySelector('.toggle-thumb');
+    if (!active) return;
+    thumb.style.width = `${active.offsetWidth}px`;
+    thumb.style.height = `${active.offsetHeight}px`;
+    thumb.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+}
+
+// Re-measure when fonts load, the 3D button hides, or the row wraps.
+for (const group of document.querySelectorAll('.view-toggle')) {
+    new ResizeObserver(() => moveThumb(group)).observe(group);
 }
 
 function setModeButtons() {

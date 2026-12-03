@@ -412,31 +412,54 @@ img.map-layer {
     z-index: 10;
 }
 
+/* One recessed track per group; a gold pill slides under whichever button is active. */
 .view-toggle {
+    position: relative;
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    width: fit-content;
+    gap: 2px;
     margin-top: 12px;
+    padding: 4px;
+    border-radius: 999px;
+    background: #050810;
+    box-shadow: var(--well), inset 0 0 0 1px var(--border);
+}
+
+.toggle-thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 999px;
+    background: var(--gold-fill);
+    box-shadow: var(--gold-lit);
+    transition: transform 300ms cubic-bezier(0.3, 0.7, 0.2, 1), width 300ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toggle-thumb {
+        transition: none;
+    }
 }
 
 .view-toggle button {
-    padding: 6px 14px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
+    position: relative; /* above the thumb */
+    padding: 7px 16px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
     cursor: pointer;
-    font-size: 13px;
-    transition: 150ms ease;
+    font: 500 13px 'Inter', sans-serif;
+    transition: color 200ms ease;
 }
 
 .view-toggle button:hover {
-    background: #1D2A44;
+    color: var(--text);
 }
 
 .view-toggle button.active {
-    background: var(--accent);
     color: var(--bg);
-    font-weight: 600;
 }
 
 .loading-overlay {
@@ -1029,7 +1052,7 @@ img.map-layer {
     }
 
     .view-toggle {
-        flex-wrap: wrap;
+        border-radius: 20px;
     }
 
     .left-column {
