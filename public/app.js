@@ -152,7 +152,7 @@ async function renderProfile(profile) {
         emblem.src = tier === 'emerald' ? '/ranks/emerald.svg' : `/ranks/${tier}.png`;
         hideOnError(emblem);
         rankRow.appendChild(emblem);
-        rankText.textContent = `${r.tier} ${r.division} · ${r.lp} LP · ${r.wins}W ${r.losses}L`;
+        rankText.textContent = `${tier[0].toUpperCase()}${tier.slice(1)} ${r.division} · ${r.lp} LP · ${r.wins}W ${r.losses}L`;
     } else {
         rankText.textContent = 'Unranked';
     }
