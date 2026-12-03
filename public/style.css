@@ -550,7 +550,8 @@ img.map-layer {
 }
 
 .match-history {
-    width: 420px;
+    width: calc(100% + 8px);
+    margin: -2px -6px -8px -2px;
     max-height: 480px;
     overflow-y: auto;
     overflow-x: hidden;
@@ -835,8 +836,7 @@ img.map-layer {
         margin: 0 -12px;
     }
 
-    .page-width,
-    .match-history {
+    .page-width {
         width: 100%;
     }
 
