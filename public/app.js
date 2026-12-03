@@ -16,7 +16,7 @@ const ctx = canvas.getContext('2d', { willReadFrequently: true });
 let lastDeaths = []
 let lastMatches = [];
 let selectedMatchId = null;
-let currentMode = 'heatmap';
+let currentMode = '3d';
 let currentPhase = 'all';
 
 const PAGE_SIZE = 10;
@@ -954,23 +954,24 @@ function setModeButtons() {
     setActive(document.getElementById('threeDModeBtn'), currentMode === '3d');
 }
 
-document.getElementById('heatmapModeBtn').addEventListener('click', () => {
-    currentMode = 'heatmap';
+// Leaving 3D flies the camera straight down before swapping in the flat map, so it reads as the same
+// board seen from above; coming back, the columns rise out of it again.
+async function setMode(mode) {
+    if (mode === currentMode) return;
+    const from3d = currentMode === '3d';
+    currentMode = mode;
     setModeButtons();
+    if (from3d && rift3d) {
+        await rift3d.flatten(true);
+        if (currentMode === '3d') return; // switched back mid-flight
+    }
     renderMap();
-});
+    if (mode === '3d') rift3d?.flatten(false);
+}
 
-document.getElementById('dotsModeBtn').addEventListener('click', () => {
-    currentMode = 'dots';
-    setModeButtons();
-    renderMap();
-});
-
-document.getElementById('threeDModeBtn').addEventListener('click', () => {
-    currentMode = '3d';
-    setModeButtons();
-    renderMap();
-});
+document.getElementById('threeDModeBtn').addEventListener('click', () => setMode('3d'));
+document.getElementById('heatmapModeBtn').addEventListener('click', () => setMode('heatmap'));
+document.getElementById('dotsModeBtn').addEventListener('click', () => setMode('dots'));
 
 const phaseButtons = document.querySelectorAll('#phaseToggle button');
 for (const btn of phaseButtons) {
@@ -992,6 +993,8 @@ if (params.get('sample') === '1') {
     document.getElementById('riotId').value = `${urlRiotId}#${urlTag}`;
     document.getElementById('region').value = urlRegion || 'na1';
     performSearch(urlRiotId, urlTag, urlRegion || 'na1', false);
+} else {
+    renderMap(); // empty board, so the page doesn't open on a blank box
 }
 
 window.addEventListener('popstate', () => {

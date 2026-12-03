@@ -254,6 +254,17 @@ h1 {
     cursor: grabbing;
 }
 
+/* The heatmap fades in where the 3D columns sank into the flattened board. */
+@media (prefers-reduced-motion: no-preference) {
+    #heatmapCanvas {
+        animation: fade-in 300ms ease-out;
+    }
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+}
+
 /* Dim the map so the deaths are the brightest thing on it. */
 img.map-layer {
     filter: saturate(0.5) brightness(0.7);

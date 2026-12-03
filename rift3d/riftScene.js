@@ -1,6 +1,7 @@
 // 3D view: the Rift as a tilted board with a glowing column per death hotspot.
 // Bundled with Three.js into public/build/rift3d.js by `npm run build:3d`.
 // Same scene as the home page hero (lol-deathmap-home/src/riftScene.ts); keep the two in step.
+// Only this one can flatten(), the fly-down into the 2D views.
 import * as THREE from 'three';
 import { clusterDeaths, intensityToColor } from '../public/canvasMath.js';
 
@@ -8,8 +9,12 @@ const RISE_MS = 1400;
 const STAGGER_MS = 500;
 const MIN_ELEVATION = 0.3;
 const MAX_ELEVATION = 1.35;
+const FLATTEN_MS = 700;
+const TOP_DOWN = Math.PI / 2 - 0.001; // straight down makes lookAt's up vector degenerate
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const wrapAngle = a => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 
 // points: [x, z] on a unit square centered on 0 (x right, z toward the blue side).
 // Renders only while columns rise, the board is dragged or it coasts to a stop.
@@ -29,7 +34,8 @@ export function mountRiftScene(container, riftUrl, points) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 10);
     // Starts turned 45° so the blue base sits nearest the viewer and the river runs across.
-    const view = { yaw: 0, elevation: 0.67, spin: 0 };
+    // flat: 0 is the tilted view, 1 is straight down with the board filling the box like the 2D map.
+    const view = { yaw: 0, elevation: 0.67, spin: 0, flat: 0 };
 
     const rig = new THREE.Group();
     scene.add(rig);
@@ -85,13 +91,26 @@ export function mountRiftScene(container, riftUrl, points) {
     let start = 0;
     let frame = 0;
     let drag = null;
+    let flatAnim = null;
 
     function tick(now) {
         if (!start) start = now;
         const elapsed = reduceMotion ? Infinity : now - start;
+
+        if (flatAnim) {
+            flatAnim.at ??= now;
+            const p = reduceMotion ? 1 : clamp((now - flatAnim.at) / FLATTEN_MS, 0, 1);
+            view.flat = lerp(flatAnim.from, flatAnim.to, p);
+            if (p === 1) {
+                flatAnim.done();
+                flatAnim = null;
+            }
+        }
+        const f = view.flat * view.flat * (3 - 2 * view.flat); // ease in and out
+
         for (const { column, height, delay } of columns) {
             const p = clamp((elapsed - delay) / RISE_MS, 0, 1);
-            column.scale.y = Math.max(0.0001, height * (1 - (1 - p) ** 3));
+            column.scale.y = Math.max(0.0001, height * (1 - (1 - p) ** 3) * (1 - f));
         }
 
         if (!drag) {
@@ -99,15 +118,19 @@ export function mountRiftScene(container, riftUrl, points) {
             view.spin *= 0.92;
             if (Math.abs(view.spin) < 0.0005) view.spin = 0;
         }
-        rig.rotation.y = Math.PI / 4 + view.yaw;
+        // Flattening turns the board the short way round to square with the screen, red side up.
+        rig.rotation.y = Math.PI / 4 + view.yaw - f * wrapAngle(view.yaw + Math.PI / 4);
         // Narrow boxes (the square map, phones) need the camera further back to fit the turned board.
-        const distance = Math.max(1.85, 2.55 / camera.aspect);
-        camera.position.set(0, distance * Math.sin(view.elevation), distance * Math.cos(view.elevation));
-        camera.lookAt(0, 0.02, 0.14);
+        const tilted = Math.max(1.85, 2.55 / camera.aspect);
+        const fitted = 0.5 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.min(1, camera.aspect);
+        const distance = lerp(tilted, fitted, f);
+        const elevation = lerp(view.elevation, TOP_DOWN, f);
+        camera.position.set(0, distance * Math.sin(elevation), distance * Math.cos(elevation));
+        camera.lookAt(0, 0.02 * (1 - f), 0.14 * (1 - f));
         renderer.render(scene, camera);
 
         const rising = elapsed < RISE_MS + STAGGER_MS;
-        frame = rising || drag || view.spin ? requestAnimationFrame(tick) : 0;
+        frame = rising || drag || view.spin || flatAnim ? requestAnimationFrame(tick) : 0;
     }
 
     function wake() {
@@ -165,6 +188,14 @@ export function mountRiftScene(container, riftUrl, points) {
 
     return {
         update: build,
+        // Resolves once the camera is straight down (true) or back to the tilted view (false).
+        flatten(on) {
+            flatAnim?.done(); // a newer call wins; let the older caller move on
+            return new Promise(resolve => {
+                flatAnim = { from: view.flat, to: on ? 1 : 0, at: null, done: resolve };
+                wake();
+            });
+        },
         destroy() {
             cancelAnimationFrame(frame);
             resize.disconnect();

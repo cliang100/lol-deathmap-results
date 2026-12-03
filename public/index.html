@@ -104,20 +104,20 @@
         <div class="content-panel">
             <p id="insight" class="insight" aria-live="polite"></p>
             <div class="map-container">
-                <img src="rift.png" alt="" class="map-layer">
-                <canvas id="heatmapCanvas" class="map-layer" width="512" height="512" role="img" aria-label="Map of death locations"></canvas>
+                <img src="rift.png" alt="" class="map-layer" hidden>
+                <canvas id="heatmapCanvas" class="map-layer" width="512" height="512" role="img" aria-label="Map of death locations" hidden></canvas>
                 <div id="dotTooltip" class="tooltip"></div>
-                <div id="rift3d" class="rift-3d" hidden></div>
+                <div id="rift3d" class="rift-3d"></div>
             </div>
             <div class="legend">
                 <span>Fewer deaths</span>
                 <div class="legend-bar"></div>
                 <span>More deaths</span>
             </div>
-            <div class="view-toggle">
-                <button id="heatmapModeBtn" class="active" aria-pressed="true">Heatmap</button>
+            <div class="view-toggle" role="group" aria-label="View">
+                <button id="threeDModeBtn" class="active" aria-pressed="true">3D</button>
+                <button id="heatmapModeBtn" aria-pressed="false">Heatmap</button>
                 <button id="dotsModeBtn" aria-pressed="false">Dots</button>
-                <button id="threeDModeBtn" aria-pressed="false">3D</button>
             </div>
             <div class="view-toggle" id="phaseToggle" role="group" aria-label="Game phase">
                 <button data-phase="all" class="active" aria-pressed="true">All</button>
