@@ -953,7 +953,7 @@ img.map-layer {
     width: 14px;
     height: 14px;
     background: var(--accent);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("refresh.svg") center / contain no-repeat; /* a file, not a data: URI: the CSP only allows self-hosted images */
 }
 
 @media (prefers-reduced-motion: no-preference) {
