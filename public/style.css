@@ -16,6 +16,10 @@
     --lit-edge: inset 0 1px 0 rgba(255, 255, 255, 0.07);
     --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 6px 16px rgba(0, 0, 0, 0.3);
     --card-glow: 0 0 0 1px rgba(232, 179, 76, 0.4), 0 8px 24px rgba(232, 179, 76, 0.14);
+    /* Gold controls: lit from above like the cards. Inputs are the opposite, set into the page. */
+    --gold-fill: linear-gradient(180deg, #F5C96A, #D99E36);
+    --gold-lit: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 10px rgba(232, 179, 76, 0.4);
+    --well: inset 0 2px 8px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 body {
@@ -58,17 +62,18 @@ h1 {
     width: 100%;
     height: 48px;
     box-sizing: border-box;
-    background: var(--surface);
-    border: 1px solid transparent;
+    background: #050810;
+    border: 1px solid var(--border);
     border-radius: 999px;
     padding: 0 8px 0 0;
     overflow: hidden;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--well);
+    transition: border-color 200ms ease, box-shadow 200ms ease;
 }
 
 .search-bar:focus-within {
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(232, 179, 76, 0.4);
+    box-shadow: var(--well), 0 0 0 3px rgba(232, 179, 76, 0.2), 0 0 28px rgba(232, 179, 76, 0.25);
 }
 
 .search-bar #region {
@@ -116,10 +121,16 @@ h1 {
     padding: 0;
     border-radius: 50%;
     border: none;
-    background: var(--accent);
+    background: var(--gold-fill);
+    box-shadow: var(--gold-lit);
     color: var(--bg);
     cursor: pointer;
     transition: 150ms ease;
+}
+
+.search-bar #searchBtn:hover:not(:disabled) {
+    transform: scale(1.08);
+    box-shadow: var(--gold-lit), 0 0 18px rgba(232, 179, 76, 0.6);
 }
 
 .search-bar #searchBtn.loading {
@@ -127,7 +138,6 @@ h1 {
 }
 
 .search-bar #searchBtn:disabled {
-    background: var(--accent);
     cursor: wait;
 }
 
