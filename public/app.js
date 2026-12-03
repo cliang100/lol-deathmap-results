@@ -68,6 +68,7 @@ function renderHeatmap(deaths) {
         pixels[i] = r;
         pixels[i + 1] = g;
         pixels[i + 2] = b;
+        pixels[i + 3] = Math.min(255, alpha * 1.5); // a lone death was too faint on the dimmed map
     }
 
     ctx.putImageData(imageData, 0, 0);
