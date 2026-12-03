@@ -933,24 +933,57 @@ img.map-layer {
 }
 
 .refresh-btn {
-    background: var(--surface-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(180deg, var(--surface-2), var(--surface));
     color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 8px 16px;
-    font-family: inherit;
-    font-size: 13px;
+    border: 1px solid rgba(232, 179, 76, 0.35);
+    border-radius: 999px;
+    padding: 8px 16px 8px 12px;
+    box-shadow: var(--lit-edge), var(--card-shadow);
+    font: 500 13px 'Inter', sans-serif;
     cursor: pointer;
     transition: 150ms ease;
 }
 
+/* Icon as a mask, so the JS can keep setting the label with textContent. */
+.refresh-btn::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    background: var(--accent);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .refresh-btn[aria-busy="true"]::before {
+        animation: spin 0.9s linear infinite;
+    }
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
 .refresh-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
     border-color: var(--accent);
+    box-shadow: var(--lit-edge), var(--card-glow);
+}
+
+.refresh-btn:active:not(:disabled) {
+    transform: none;
 }
 
 .refresh-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+.refresh-btn[aria-busy="true"] {
+    opacity: 1;
+    cursor: wait;
 }
 
 .refresh-msg {

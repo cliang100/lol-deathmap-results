@@ -819,6 +819,7 @@ async function refresh() {
     refreshing = true;
     refreshBtn.disabled = true;
     refreshBtn.textContent = 'Updating...';
+    refreshBtn.setAttribute('aria-busy', 'true');
     refreshMsg.textContent = '';
 
     try {
@@ -865,6 +866,7 @@ async function refresh() {
         refreshBtn.textContent = 'Update';
     } finally {
         refreshing = false;
+        refreshBtn.removeAttribute('aria-busy');
     }
 }
 
