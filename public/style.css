@@ -233,6 +233,23 @@ h1 {
     height: 100%;
 }
 
+.rift-3d {
+    position: absolute;
+    inset: 0;
+}
+
+.rift-3d canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+.rift-3d canvas.dragging {
+    cursor: grabbing;
+}
+
 /* Dim the map so the deaths are the brightest thing on it. */
 img.map-layer {
     filter: saturate(0.5) brightness(0.7);

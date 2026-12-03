@@ -33,3 +33,23 @@ export function intensityToColor(alpha) {
     return stops[stops.length - 1][1];
 }
 
+
+// Greedy: the point with the most neighbours takes them all, then repeat on what's left.
+// Gives the 3D view one clean column per hotspot instead of a bundle of overlapping ones.
+export function clusterDeaths(points, radius) {
+    const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= radius;
+    let left = points;
+    const clusters = [];
+    while (left.length) {
+        const center = left.reduce((best, p) =>
+            left.filter(q => near(p, q)).length > left.filter(q => near(best, q)).length ? p : best);
+        const members = left.filter(q => near(center, q));
+        clusters.push({
+            x: members.reduce((s, q) => s + q[0], 0) / members.length,
+            z: members.reduce((s, q) => s + q[1], 0) / members.length,
+            count: members.length,
+        });
+        left = left.filter(q => !near(center, q));
+    }
+    return clusters;
+}

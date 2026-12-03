@@ -4,7 +4,10 @@
   "description": "",
   "main": "server.js",
   "scripts": {
+    "build:3d": "esbuild rift3d/riftScene.js --bundle --format=esm --minify --outfile=public/build/rift3d.js",
+    "prestart": "npm run build:3d",
     "start": "node server.js",
+    "predev": "npm run build:3d",
     "dev": "node --watch server.js",
     "lint": "oxlint",
     "test": "vitest run"
@@ -22,7 +25,9 @@
     "serverless-http": "^4.0.0"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "oxlint": "^1.85.0",
+    "three": "^0.187.0",
     "vitest": "^5.0.2"
   },
   "allowScripts": {

@@ -425,8 +425,43 @@ function visibleDeaths() {
 function renderMap() {
     document.getElementById('dotTooltip').style.display = 'none';
     document.getElementById('insight').textContent = topZoneInsight(currentDeaths(), lastMatches, currentPhase);
+    const is3d = currentMode === '3d';
+    document.getElementById('rift3d').hidden = !is3d;
+    for (const layer of document.querySelectorAll('.map-container .map-layer')) layer.hidden = is3d;
     const deaths = visibleDeaths();
-    if (currentMode === 'dots') renderDots(deaths); else renderHeatmap(deaths);
+    if (is3d) render3d();
+    else if (currentMode === 'dots') renderDots(deaths);
+    else renderHeatmap(deaths);
+}
+
+// Same unit square the 3D scene uses: x right, z toward the blue side.
+const toPlane = deaths => deaths.map(d => {
+    const { canvasX, canvasY } = gameToCanvas(d.x, d.y, 1);
+    return [canvasX - 0.5, canvasY - 0.5];
+});
+
+// Three.js loads only the first time someone opens the 3D view.
+let rift3d = null;
+let rift3dLoading = false;
+async function render3d() {
+    if (rift3d) {
+        rift3d.update(toPlane(visibleDeaths()));
+        return;
+    }
+    if (rift3dLoading) return;
+    rift3dLoading = true;
+    try {
+        const { mountRiftScene } = await import('./build/rift3d.js');
+        rift3d = mountRiftScene(document.getElementById('rift3d'), '/rift.png', toPlane(visibleDeaths()));
+    } catch (err) {
+        console.error(err);
+        document.getElementById('threeDModeBtn').hidden = true;
+        currentMode = 'heatmap';
+        setModeButtons();
+        renderMap();
+    } finally {
+        rift3dLoading = false;
+    }
 }
 
 function renderSelection() {
@@ -883,6 +918,7 @@ function setActive(btn, active) {
 function setModeButtons() {
     setActive(document.getElementById('heatmapModeBtn'), currentMode === 'heatmap');
     setActive(document.getElementById('dotsModeBtn'), currentMode === 'dots');
+    setActive(document.getElementById('threeDModeBtn'), currentMode === '3d');
 }
 
 document.getElementById('heatmapModeBtn').addEventListener('click', () => {
@@ -893,6 +929,12 @@ document.getElementById('heatmapModeBtn').addEventListener('click', () => {
 
 document.getElementById('dotsModeBtn').addEventListener('click', () => {
     currentMode = 'dots';
+    setModeButtons();
+    renderMap();
+});
+
+document.getElementById('threeDModeBtn').addEventListener('click', () => {
+    currentMode = '3d';
     setModeButtons();
     renderMap();
 });
