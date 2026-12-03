@@ -11,6 +11,10 @@
     --win: #3FB97C;
     --loss: #E5534B;
     --radius: 14px;
+    /* Cards are lit from above: a light top edge and a two-layer shadow lift them off the page. */
+    --lit-edge: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 6px 16px rgba(0, 0, 0, 0.3);
+    --card-glow: 0 0 0 1px rgba(232, 179, 76, 0.4), 0 8px 24px rgba(232, 179, 76, 0.14);
 }
 
 body {
@@ -370,11 +374,11 @@ img.map-layer {
 }
 
 .content-panel {
-    background: var(--surface);
+    background: linear-gradient(180deg, var(--surface-2), var(--surface) 120px);
     border-radius: 16px;
     padding: 24px;
     display: inline-block;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--lit-edge), 0 8px 32px rgba(0, 0, 0, 0.35);
 }
 
 .page-layout {
@@ -407,9 +411,10 @@ img.map-layer {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    background: var(--surface);
+    background: linear-gradient(180deg, var(--surface-2), var(--surface));
     border-radius: var(--radius);
     padding: 12px 16px;
+    box-shadow: var(--lit-edge), var(--card-shadow);
 }
 
 .stat-box:nth-child(3),
@@ -552,7 +557,7 @@ img.map-layer {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding-right: 4px;
+    padding: 2px 6px 8px 2px; /* room for the cards' shadows inside the scroll box */
     box-sizing: border-box;
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
@@ -580,7 +585,8 @@ img.map-layer {
 .match-row {
     display: block;
     flex-shrink: 0;
-    background: var(--surface);
+    background: linear-gradient(180deg, var(--surface-2), var(--surface));
+    box-shadow: var(--lit-edge), var(--card-shadow);
     border-left: 4px solid var(--border);
     border-radius: var(--radius);
     padding: 12px 14px;
@@ -593,26 +599,18 @@ img.map-layer {
 }
 
 .match-row:hover {
-    transform: translateY(-1px);
-    background: var(--surface-2);
+    transform: translateY(-2px);
+    box-shadow: var(--lit-edge), var(--card-glow);
 }
 
 .match-row.win {
     border-left-color: var(--win);
-    background: rgba(63, 185, 124, 0.06);
-}
-
-.match-row.win:hover {
-    background: var(--surface-2);
+    background: linear-gradient(180deg, rgba(63, 185, 124, 0.1), rgba(63, 185, 124, 0.02)), var(--surface);
 }
 
 .match-row.loss {
     border-left-color: var(--loss);
-    background: rgba(229, 83, 75, 0.06);
-}
-
-.match-row.loss:hover {
-    background: var(--surface-2);
+    background: linear-gradient(180deg, rgba(229, 83, 75, 0.1), rgba(229, 83, 75, 0.02)), var(--surface);
 }
 
 :focus-visible {
@@ -621,7 +619,7 @@ img.map-layer {
 }
 
 .match-row.selected {
-    box-shadow: inset 0 0 0 1px var(--accent);
+    box-shadow: var(--lit-edge), var(--card-shadow), inset 0 0 0 1px var(--accent);
 }
 
 .match-row.match-all {
