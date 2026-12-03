@@ -19,7 +19,7 @@ death is plotted on the Rift map from match timeline data.
 - Profile header with summoner level and solo-queue rank
 - Early/mid/late filter and a one-line summary of where you die most
 - Sample data demo (`?sample=1`) that needs no Riot ID
-- Heatmap/dots toggle for the death visualization
+- Heatmap, dots and 3D views of the deaths (3D: drag or arrow keys to turn the map; columns are tallest where deaths pile up)
 - Stats sidebar: win rate, avg KDA, avg deaths per game, avg time of death, and an early/mid/late death split
 - Search history stored in localStorage (last 8 searches)
 - 5-minute Redis cache per Riot ID + region
@@ -76,15 +76,16 @@ UPSTASH_REDIS_REST_TOKEN=your_token_here
 
 ## Scripts
 
-- `npm start` — start the Express server
-- `npm run dev` — start with `node --watch` for development
+- `npm start` — build the 3D bundle, then start the Express server
+- `npm run dev` — same, with `node --watch` for development
+- `npm run build:3d` — bundle `rift3d/` with Three.js into `public/build/` (Netlify runs this on deploy)
 - `npm test` — run the vitest suite
 - `npm run lint` — run oxlint
 
 ## Tech stack
 
 - Node + Express (ESM)
-- Vanilla JS + Canvas frontend
+- Vanilla JS + Canvas frontend; Three.js (bundled with esbuild) for the 3D view
 - Upstash Redis for caching
 - Bottleneck for request pacing
 - vitest for tests, oxlint for linting
@@ -100,7 +101,8 @@ UPSTASH_REDIS_REST_TOKEN=your_token_here
 - `public/matchStats.js` — pure match/timing-stat computation
 - `public/insight.js` — death zones and the summary sentence
 - `public/sample.json` — made-up data for the demo
-- `public/canvasMath.js` — game-to-canvas coordinate and color helpers
+- `public/canvasMath.js` — game-to-canvas coordinate and color helpers, hotspot clustering
+- `rift3d/riftScene.js` — the 3D view (bundled into `public/build/rift3d.js`)
 - `public/ranks/` — rank emblem icons
 - `*.test.js` — vitest suites alongside the files they cover
 
