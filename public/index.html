@@ -67,11 +67,17 @@
             </div>
             <div class="stat-box">
                 <p class="stat-label">Most common killer</p>
-                <p class="stat-value" id="mostCommonKillerStat">--</p>
+                <div class="stat-row">
+                    <img id="killerIcon" class="killer-icon" alt="">
+                    <p class="stat-value" id="mostCommonKillerStat">--</p>
+                </div>
             </div>
             <div class="stat-box">
                 <p class="stat-label">Win rate</p>
-                <p class="stat-value" id="winRateStat">--</p>
+                <div class="stat-row">
+                    <span class="win-ring" id="winRateRing" aria-hidden="true"></span>
+                    <p class="stat-value" id="winRateStat">--</p>
+                </div>
             </div>
             <div class="stat-box">
                 <p class="stat-label">Avg KDA</p>
@@ -79,7 +85,10 @@
             </div>
             <div class="stat-box">
                 <p class="stat-label">Avg deaths / game</p>
-                <p class="stat-value" id="avgDeathsStat">--</p>
+                <div class="stat-row">
+                    <p class="stat-value" id="avgDeathsStat">--</p>
+                    <div class="death-bars" id="deathBars" aria-hidden="true" title="Deaths per game, oldest to newest"></div>
+                </div>
             </div>
             <div class="stat-box">
                 <p class="stat-label">Avg time of death</p>
@@ -88,6 +97,7 @@
             <div class="stat-box">
                 <p class="stat-label">Early / mid / late</p>
                 <p class="stat-value" id="deathSplitStat">--</p>
+                <div class="phase-bar" id="phaseBar" aria-hidden="true"><span></span><span></span><span></span></div>
             </div>
             </div>
         </div>

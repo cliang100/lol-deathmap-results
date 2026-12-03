@@ -475,8 +475,14 @@ function renderSelection() {
     document.getElementById('totalDeathsStat').textContent = deaths.length;
     document.getElementById('gamesAnalyzedStat').textContent = matches.length;
     document.getElementById('mostCommonKillerStat').textContent = displayName(topKiller);
+    renderKillerIcon(topKiller);
+    renderDeathBars();
 
+    const winRing = document.getElementById('winRateRing');
+    const phaseSegments = document.getElementById('phaseBar').children;
     if (matches.length === 0) {
+        winRing.hidden = true;
+        for (const seg of phaseSegments) seg.style.flex = '0';
         document.getElementById('winRateStat').textContent = '--';
         document.getElementById('avgKdaStat').textContent = '--';
         document.getElementById('avgDeathsStat').textContent = '--';
@@ -485,6 +491,9 @@ function renderSelection() {
     } else {
         const { winRate, avgKda } = computeMatchStats(matches);
         const timing = computeDeathTiming(deaths, matches.length);
+        winRing.hidden = false;
+        winRing.style.setProperty('--p', winRate);
+        [timing.early, timing.mid, timing.late].forEach((n, i) => { phaseSegments[i].style.flex = String(n); });
         document.getElementById('winRateStat').textContent = `${Math.round(winRate)}%`;
         document.getElementById('avgKdaStat').textContent = avgKda.toFixed(2);
         document.getElementById('avgDeathsStat').textContent = timing.avgDeathsPerGame.toFixed(1);
@@ -503,6 +512,29 @@ function renderSelection() {
     }
 }
 
+
+async function renderKillerIcon(killer) {
+    const icon = document.getElementById('killerIcon');
+    icon.dataset.champ = killer;
+    icon.removeAttribute('src');
+    if (killer === '--') return;
+    const v = await getDdVersion().catch(() => null);
+    if (v && icon.dataset.champ === killer) {
+        icon.onerror = () => icon.removeAttribute('src');
+        icon.src = `https://ddragon.leagueoflegends.com/cdn/${v}/img/champion/${killer}.png`;
+    }
+}
+
+// One bar per loaded game, oldest on the left; the selected game is gold.
+function renderDeathBars() {
+    const most = Math.max(1, ...lastMatches.map(m => m.deaths));
+    document.getElementById('deathBars').replaceChildren(...[...lastMatches].reverse().map(m => {
+        const bar = document.createElement('span');
+        bar.style.height = `${Math.max(8, (m.deaths / most) * 100)}%`;
+        if (m.matchId === selectedMatchId) bar.className = 'selected';
+        return bar;
+    }));
+}
 
 async function loadMore() {
     if (loadingMore || !hasMore || !currentSearch) return;
