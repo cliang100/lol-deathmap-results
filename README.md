@@ -1,14 +1,14 @@
 # lol-death-map
 
-See where you die most on Summoner's Rift, visualized as a heatmap.
+See where you die most on Summoner's Rift, as a 3D map, heatmap or dots.
 
 [Live site](https://lol-deathmap.netlify.app)
 
-![Results page showing sample data](docs/screenshot.webp)
+![Results page showing sample data in the 3D view](docs/screenshot.jpg)
 
 ## What it does
 
-Search a Riot ID + region and see a heatmap (or dots) of your death locations
+Search a Riot ID + region and see a 3D map, heatmap or dots of your death locations
 across your recent games, 10 at a time. Only Summoner's Rift matches are analyzed; each
 death is plotted on the Rift map from match timeline data.
 
