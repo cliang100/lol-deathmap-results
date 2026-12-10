@@ -727,6 +727,9 @@ img.map-layer {
 }
 
 .top-bar-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     font-family: 'Oswald', sans-serif;
     font-size: 20px;
     letter-spacing: 1px;
