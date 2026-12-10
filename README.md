@@ -2,7 +2,7 @@
 
 See where you die most on Summoner's Rift, as a 3D map, heatmap or dots.
 
-[Live site](https://lol-deathmap.netlify.app)
+[Live site](https://lol-deathmap.netlify.app) · The landing page and search bar live in [lol-deathmap-home](https://github.com/cliang100/lol-deathmap-home); this repo is the results page and the API.
 
 ![Results page showing sample data in the 3D view](docs/screenshot.jpg)
 
